@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f5f4f1" />
+<title>Rujukan Resipi Pekerja</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #f5f4f1;
+    --surface: #ffffff;
+    --surface-soft: #faf9f6;
+    --ink: #211f1c;
+    --body: #4a453f;
+    --muted: #827b71;
+    --faint: #a79f94;
+    --line: #e7e3db;
+    --line-strong: #d8d2c7;
+    --accent: #3e5c4b;
+    --accent-deep: #334c3e;
+    --accent-soft: #e8eee7;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(33,31,28,.04), 0 12px 26px -22px rgba(33,31,28,.5);
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(120% 50% at 50% 0%, #fdfcfa 0%, rgba(253,252,250,0) 62%),
+      var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: calc(26px + env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom));
+    animation: rise .5s cubic-bezier(.2,.7,.3,1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---------- Header ---------- */
+  .hero { padding: 2px 2px 0; }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: .68rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  .kicker::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: .8;
+  }
+
+  h1 {
+    margin: 10px 0 0;
+    font-size: clamp(1.62rem, 7.6vw, 2.05rem);
+    line-height: 1.12;
+    letter-spacing: -.028em;
+    font-weight: 680;
+  }
+
+  .sub {
+    margin: 7px 0 0;
+    color: var(--body);
+    font-size: .9rem;
+    max-width: 36ch;
+  }
+
+  /* ---------- Blocks ---------- */
+  .block { margin-top: 26px; }
+
+  .block-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 2px 10px;
+  }
+  .block-head h2 {
+    margin: 0;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 680;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .block-head::after {
+    content: "";
+    order: 1;
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--line), rgba(231,227,219,0));
+  }
+  .meta {
+    order: 2;
+    font-size: .7rem;
+    color: var(--faint);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Search ---------- */
+  .search { position: relative; margin-bottom: 10px; }
+
+  .search svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--faint);
+    pointer-events: none;
+  }
+
+  .search input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 40px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: var(--shadow);
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .search input::placeholder { color: var(--faint); }
+  .search input:focus {
+    outline: none;
+    border-color: #b7c6b7;
+    box-shadow: 0 0 0 3px rgba(62,92,75,.1);
+  }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  /* ---------- Recipe list ---------- */
+  .list { display: grid; gap: 8px; }
+
+  .recipe {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: border-color .2s ease, background-color .2s ease, transform .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .recipe:active { transform: scale(.992); }
+  .recipe:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .recipe.is-active {
+    border-color: #b9c8ba;
+    background: var(--surface-soft);
+  }
+
+  .tile {
+    width: 36px; height: 36px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .recipe.is-active .tile {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .recipe-main { min-width: 0; }
+  .recipe-name {
+    display: block;
+    font-weight: 620;
+    font-size: .95rem;
+    letter-spacing: -.01em;
+  }
+  .recipe-sub {
+    display: block;
+    margin-top: 1px;
+    font-size: .76rem;
+    color: var(--muted);
+  }
+
+  .pick {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex: none;
+    transition: background-color .2s ease, border-color .2s ease;
+  }
+  .pick svg { opacity: 0; transition: opacity .2s ease; }
+  .recipe.is-active .pick {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .recipe.is-active .pick svg { opacity: 1; }
+
+  .empty {
+    margin: 2px 2px 0;
+    padding: 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: .86rem;
+    text-align: center;
+  }
+  .empty[hidden] { display: none; }
+
+  /* ---------- Steps ---------- */
+  .active-name {
+    margin: 0 2px 8px;
+    font-size: 1.02rem;
+    font-weight: 650;
+    letter-spacing: -.015em;
+  }
+
+  .progress {
+    height: 4px;
+    margin: 0 2px 12px;
+    border-radius: 999px;
+    background: #edeae3;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width .3s cubic-bezier(.3,.8,.3,1);
+  }
+
+  .steps { display: grid; gap: 8px; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 12px;
+    align-items: start;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    color: var(--faint);
+    display: grid;
+    place-items: center;
+    font-size: .7rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .step-num svg { display: none; }
+
+  .step-text {
+    font-size: .9rem;
+    line-height: 1.45;
+    color: var(--body);
+    padding-top: 3px;
+    transition: color .2s ease;
+  }
+
+  .step.is-done { background: var(--surface-soft); border-color: #e2e6dd; }
+  .step.is-done .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .step.is-done .num-label { display: none; }
+  .step.is-done .step-num svg { display: block; }
+  .step.is-done .step-text {
+    color: var(--faint);
+    text-decoration: line-through;
+    text-decoration-color: #c8c2b7;
+    text-decoration-thickness: 1px;
+  }
+
+  .steps-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 2px 0;
+  }
+  .hint { margin: 0; font-size: .76rem; color: var(--faint); }
+
+  .reset {
+    border: 0;
+    background: none;
+    padding: 4px 2px;
+    font: inherit;
+    font-size: .76rem;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .reset:hover { text-decoration: underline; }
+  .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .reset[hidden] { display: none; }
+
+  /* ---------- Notes ---------- */
+  .notes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .note {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .note-tag {
+    display: inline-block;
+    margin-bottom: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .note-text {
+    margin: 0;
+    font-size: .87rem;
+    line-height: 1.5;
+    color: var(--body);
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: .71rem;
+    color: var(--faint);
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app { animation: none; }
+    *, *::before, *::after {
+      transition-duration: .001ms !important;
+      animation-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+
+    <header class="hero">
+      <p class="kicker">Dapur · Rujukan pantas</p>
+      <h1>Rujukan Resipi Pekerja</h1>
+      <p class="sub">Pilih resipi, ikut langkah, semak nota sebelum mula memasak.</p>
+    </header>
+
+    <main>
+      <!-- 1. SENARAI RESIPI -->
+      <section class="block" aria-labelledby="senarai-title">
+        <div class="block-head">
+          <h2 id="senarai-title">Senarai Resipi</h2>
+          <span class="meta" id="listMeta"></span>
+        </div>
+
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="M20 20l-3.6-3.6"/>
+          </svg>
+          <input id="q" type="search" placeholder="Cari nama resipi…" autocomplete="off" spellcheck="false" aria-label="Cari nama resipi" />
+        </div>
+
+        <div id="list" class="list"></div>
+        <p id="empty" class="empty" hidden>Tiada resipi sepadan. Cuba nama lain.</p>
+      </section>
+
+      <!-- 2. LANGKAH RESIPI -->
+      <section class="block" aria-labelledby="langkah-title">
+        <div class="block-head">
+          <h2 id="langkah-title">Langkah Resipi</h2>
+          <span class="meta" id="stepMeta">Siap 0/0</span>
+        </div>
+
+        <h3 class="active-name" id="activeName"></h3>
+        <div class="progress" role="presentation"><div class="progress-fill" id="bar"></div></div>
+
+        <div id="steps" class="steps"></div>
+
+        <div class="steps-foot">
+          <p class="hint">Klik langkah untuk tanda siap.</p>
+          <button class="reset" id="reset" type="button" hidden>Set semula</button>
+        </div>
+      </section>
+
+      <!-- 3. NOTA PENTING -->
+      <section class="block" aria-labelledby="nota-title">
+        <div class="block-head">
+          <h2 id="nota-title">Nota Penting</h2>
+          <span class="meta">Sebelum mula</span>
+        </div>
+        <ul id="notes" class="notes"></ul>
+      </section>
+    </main>
+
+    <footer>
+      Halaman demo · resipi contoh untuk rujukan dalaman sahaja.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var recipes = [
+        {
+          id: "nasi-lemak",
+          name: "Nasi Lemak Kampung",
+          tag: "Nasi",
+          steps: [
+            "Bilas beras sehingga air jernih, kemudian rendam sebentar dengan sedikit garam.",
+            "Masak beras bersama santan, daun pandan dan halia sehingga nasi kukus sempurna.",
+            "Tumis bawang merah, cili kering dan belacan sehingga pecah minyak untuk sambal.",
+            "Goreng ikan bilis dan kacang tanah secara berasingan sehingga rangup.",
+            "Rebus telur, kupas dan potong dua. Hiris timun nipis.",
+            "Susun nasi, sambal, ikan bilis, kacang, telur dan timun di atas pinggan."
+          ],
+          notes: [
+            { tag: "Bahan khas", text: "Guna santan segar untuk aroma lebih wangi. Goncang dulu sebelum dituang." },
+            { tag: "Masa", text: "Masak sambal dengan api sederhana dan kacau selalu supaya tidak hangit." },
+            { tag: "Peringatan", text: "Simpan kacang tanah berasingan untuk pekerja yang alah kepada kacang." }
+          ]
+        },
+        {
+          id: "kari-ayam",
+          name: "Kari Ayam Mudah",
+          tag: "Kari",
+          steps: [
+            "Gaul ayam dengan serbuk kari dan sedikit air sehingga sebati.",
+            "Tumis bawang besar, bawang putih, halia dan daun kari sehingga wangi.",
+            "Masukkan pes kari dan kacau sehingga pecah minyak.",
+            "Tuang santan, masukkan kentang dan biar mendidih perlahan.",
+            "Masukkan ayam dan masak sehingga empuk, kacau sekali-sekala.",
+            "Perasakan dengan garam, tutup api dan tabur bawang goreng."
+          ],
+          notes: [
+            { tag: "Bahan khas", text: "Daun kari segar memberi bau yang berbeza — elak ganti dengan serbuk." },
+            { tag: "Masa", text: "Masukkan kentang dahulu kerana ia ambil masa lebih lama untuk lembut." },
+            { tag: "Peringatan", text: "Kacau selalu supaya santan tidak pecah, terutama selepas ayam masuk." }
+          ]
+        },
+        {
+          id: "mee-goreng",
+          name: "Mee Goreng Mamak",
+          tag: "Mee",
+          steps: [
+            "Celur mee kuning sebentar dan toskan supaya tidak lembik.",
+            "Kisar cili kering, bawang merah dan bawang putih untuk pes.",
+            "Panaskan kuali, tumis pes sehingga naik bau dan pecah minyak.",
+            "Masukkan tauhu, kentang dan sayur, kacau rata.",
+            "Masukkan mee, kicap dan sedikit air, goreng dengan api besar.",
+            "Masukkan telur, kacau cepat dan hidang dengan limau kasturi."
+          ],
+          notes: [
+            { tag: "Bahan khas", text: "Kicap manis pekat memberi warna dan rasa yang betul pada mee." },
+            { tag: "Masa", text: "Api besar perlu untuk mee goreng supaya tidak berair dan lembik." },
+            { tag: "Peringatan", text: "Sediakan semua bahan dahulu — proses menggoreng terlalu cepat untuk berundur." }
+          ]
+        }
+      ];
+
+      var activeId = recipes[0].id;
+      var doneMap = {};
+      recipes.forEach(function (r) { doneMap[r.id] = []; });
+
+      var listEl = document.getElementById("list");
+      var emptyEl = document.getElementById("empty");
+      var qEl = document.getElementById("q");
+      var listMeta = document.getElementById("listMeta");
+      var stepMeta = document.getElementById("stepMeta");
+      var activeName = document.getElementById("activeName");
+      var stepsEl = document.getElementById("steps");
+      var notesEl = document.getElementById("notes");
+      var barEl = document.getElementById("bar");
+      var resetEl = document.getElementById("reset");
+
+      function byId(id) {
+        for (var i = 0; i < recipes.length; i++) {
+          if (recipes[i].id === id) return recipes[i];
+        }
+        return null;
+      }
+
+      /* ---------- Recipe list ---------- */
+      function renderList() {
+        var q = qEl.value.trim().toLowerCase();
+        var shown = recipes.filter(function (r) {
+          return r.name.toLowerCase().indexOf(q) !== -1;
+        });
+
+        listEl.textContent = "";
+        shown.forEach(function (r) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "recipe" + (r.id === activeId ? " is-active" : "");
+          if (r.id === activeId) btn.setAttribute("aria-current", "true");
+          btn.setAttribute("aria-label", r.name);
+
+          var tile = document.createElement("span");
+          tile.className = "tile";
+          tile.setAttribute("aria-hidden", "true");
+          tile.textContent = r.tag.charAt(0);
+
+          var main = document.createElement("span");
+          main.className = "recipe-main";
+          var nm = document.createElement("span");
+          nm.className = "recipe-name";
+          nm.textContent = r.name;
+          var sb = document.createElement("span");
+          sb.className = "recipe-sub";
+          sb.textContent = r.tag + " · " + r.steps.length + " langkah";
+          main.appendChild(nm);
+          main.appendChild(sb);
+
+          var pick = document.createElement("span");
+          pick.className = "pick";
+          pick.setAttribute("aria-hidden", "true");
+          pick.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+
+          btn.appendChild(tile);
+          btn.appendChild(main);
+          btn.appendChild(pick);
+
+          btn.addEventListener("click", function () { selectRecipe(r.id); });
+          listEl.appendChild(btn);
+        });
+
+        emptyEl.hidden = shown.length !== 0;
+        listMeta.textContent = shown.length + " resipi";
+      }
+
+      /* ---------- Steps ---------- */
+      function renderSteps() {
+        var r = byId(activeId);
+        var done = doneMap[r.id];
+
+        activeName.textContent = r.name;
+        stepsEl.textContent = "";
+
+        r.steps.forEach(function (text, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "step" + (done.indexOf(i) !== -1 ? " is-done" : "");
+          btn.setAttribute("aria-pressed", done.indexOf(i) !== -1 ? "true" : "false");
+          btn.setAttribute("aria-label", "Langkah " + (i + 1) + ": " + text);
+
+          var num = document.createElement("span");
+          num.className = "step-num";
+          num.setAttribute("aria-hidden", "true");
+          var lbl = document.createElement("span");
+          lbl.className = "num-label";
+          lbl.textContent = String(i + 1);
+          num.appendChild(lbl);
+          num.insertAdjacentHTML("beforeend", '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>');
+
+          var tx = document.createElement("span");
+          tx.className = "step-text";
+          tx.textContent = text;
+
+          btn.appendChild(num);
+          btn.appendChild(tx);
+          btn.addEventListener("click", function () { toggleStep(r.id, i, btn); });
+          stepsEl.appendChild(btn);
+        });
+
+        renderProgress();
+      }
+
+      function renderProgress() {
+        var r = byId(activeId);
+        var total = r.steps.length;
+        var count = doneMap[r.id].length;
+        stepMeta.textContent = "Siap " + count + "/" + total;
+        barEl.style.width = (total ? (count / total) * 100 : 0) + "%";
+        resetEl.hidden = count === 0;
+      }
+
+      function toggleStep(recipeId, index, btn) {
+        var done = doneMap[recipeId];
+        var at = done.indexOf(index);
+        if (at === -1) {
+          done.push(index);
+          btn.classList.add("is-done");
+          btn.setAttribute("aria-pressed", "true");
+        } else {
+          done.splice(at, 1);
+          btn.classList.remove("is-done");
+          btn.setAttribute("aria-pressed", "false");
+        }
+        renderProgress();
+      }
+
+      function renderNotes() {
+        var r = byId(activeId);
+        notesEl.textContent = "";
+        r.notes.forEach(function (n) {
+          var li = document.createElement("li");
+          li.className = "note";
+          var tag = document.createElement("span");
+          tag.className = "note-tag";
+          tag.textContent = n.tag;
+          var p = document.createElement("p");
+          p.className = "note-text";
+          p.textContent = n.text;
+          li.appendChild(tag);
+          li.appendChild(p);
+          notesEl.appendChild(li);
+        });
+      }
+
+      function selectRecipe(id) {
+        if (id === activeId) return;
+        activeId = id;
+        renderList();
+        renderSteps();
+        renderNotes();
+      }
+
+      /* ---------- Events ---------- */
+      qEl.addEventListener("input", renderList);
+
+      resetEl.addEventListener("click", function () {
+        doneMap[activeId] = [];
+        renderSteps();
+      });
+
+      /* ---------- Start ---------- */
+      renderList();
+      renderSteps();
+      renderNotes();
+    })();
+  </script>
+</body>
+</html>
